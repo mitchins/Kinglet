@@ -1,6 +1,20 @@
 # Changelog
 
-## Unreleased
+## 2.1.0 — ASGI for GA Python Workers
+
+### ASGI request body limit (default 1 MiB)
+
+- On the `app.asgi` entry point, request bodies are now read lazily (only
+  when the handler touches them) and are capped by
+  `Kinglet(max_body_size=...)`, default `1024 * 1024`. The cap counts bytes
+  actually received, including chunked requests without `Content-Length`;
+  exceeding it returns HTTP 413. Raise it for larger uploads, e.g.
+  `Kinglet(max_body_size=8 * 1024 * 1024)`. Header-only authentication runs
+  before any body is read. The legacy `await app(request, env)` entry point
+  is unchanged.
+- Concurrent body reads on one request are serialized; a failed or
+  cancelled read is remembered and re-raised rather than retried against a
+  partially consumed transport.
 
 ### Security hardening
 
@@ -43,6 +57,40 @@
   `IntegerField(default=True)`.
 - Integer indexes should be passed explicitly by keyword:
   `IntegerField(index=True)`.
+
+### Generated migration endpoints (`orm_deploy`)
+
+- Unauthorized calls to the generated `/api/_migrate` endpoints now return a
+  real `Response(..., status=401)` instead of a `(dict, 401)` tuple that
+  could be served as a success.
+- Failed migrations now return HTTP 500 with the per-model/per-migration
+  results instead of reporting success.
+- The generated status endpoint now imports `Response` and
+  `SCHEMA_LOCK_FILE` it previously referenced without importing, and the
+  templates no longer emit doubled `{{ }}` braces.
+- Regenerate these endpoints if you copied them into your app.
+
+### Request
+
+- Workers-native `request.json()` is parsed once and cached, so repeated
+  `json()` calls no longer re-read the underlying body.
+
+### Testing (`MockD1Database`)
+
+- Savepoints now behave like SQLite/D1: `ROLLBACK TO` keeps surrounding
+  work, an inner `RELEASE` merges without committing, the outermost
+  `RELEASE` commits, and failed control statements leave transaction
+  bookkeeping untouched.
+- Rollback after a failed statement or batch no longer masks the original
+  error, and a connection still in a transaction is never switched back to
+  auto-commit.
+
+### Demos
+
+- Four live ASGI/legacy canary demos are deployed and documented. The R2
+  demo requires an `UPLOAD_TOKEN` secret for uploads (constant-time
+  compared), and the TOTP demo no longer ships hardcoded secrets in
+  `wrangler.toml`.
 
 ## 2.0.0 — Default-deny route security
 
