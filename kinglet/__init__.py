@@ -186,7 +186,7 @@ try:
 except ImportError:
     _openapi_available = False
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 __author__ = "Mitchell Currie"
 
 
