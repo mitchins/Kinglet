@@ -14,7 +14,9 @@ uv run pywrangler sync --force
 uv run pywrangler dev
 ```
 
-Set `JWT_SECRET` and `TOTP_ENCRYPTION_KEY` with `uv run pywrangler secret put NAME` before deploying. For local development use an ignored `.dev.vars` file. Export the matching `JWT_SECRET` when running `smoke.py`. Generate fresh secrets; the previously published demo values must be rotated on existing deployments.
+Set `JWT_SECRET` and `TOTP_ENCRYPTION_KEY` with `uv run pywrangler secret put NAME` before deploying. For local development use an ignored `.dev.vars` file. Export the matching `JWT_SECRET` when running `smoke.py`. Always generate fresh secrets.
+
+> **Old demo secrets are public.** Before 2.1.0, `wrangler.toml` contained hardcoded `JWT_SECRET` and `TOTP_ENCRYPTION_KEY` values; they remain in git history. If you deployed your own copy with them, replace them. The hosted `kinglet-demo-totp` canary was rotated on 2026-10-16 and verified on 2026-12-24 (old JWT rejected; old key cannot decrypt live ciphertext), so no further action is needed for it.
 
 ## Deploy remotely
 

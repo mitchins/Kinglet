@@ -90,9 +90,10 @@
 - Four live ASGI/legacy canary demos are deployed and documented. The R2
   demo requires an `UPLOAD_TOKEN` secret for uploads (constant-time
   compared), and the TOTP demo no longer ships hardcoded secrets in
-  `wrangler.toml`. Existing TOTP demo deployments must rotate the
-  previously published `JWT_SECRET` and `TOTP_ENCRYPTION_KEY` values; see
-  `examples/totp_workers_demo/README.md`.
+  `wrangler.toml`. The values that file used to contain are public: if you
+  deployed your own copy of the demo with them, replace them with fresh
+  secrets (see `examples/totp_workers_demo/README.md`). The hosted canary
+  was rotated on 2026-10-16 and verified on 2026-12-24.
 
 ## 2.0.0 — Default-deny route security
 
